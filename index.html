@@ -7,6 +7,7 @@
   <title>Flota Combustible</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="bottom-nav.css">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -28,7 +29,7 @@
           <div><span class="metric-icon">✓</span><p><strong>Seguridad</strong><small>Acceso autorizado</small></p></div>
         </div>
       </div>
-      <div class="story-footer"><span>GESTIÓN INTELLECTUAL</span><span>RD · 2026</span></div>
+      <div class="story-footer"><span>GESTIÓN INTELIGENTE</span><span>RD · 2026</span></div>
     </aside>
     <main class="login-panel">
       <article class="login-card">
@@ -74,25 +75,9 @@
       </header>
 
       <section id="inicio" class="page active">
-        <article class="welcome-banner">
-          <div class="welcome-copy">
-            <span class="banner-label">PANEL GENERAL</span>
-            <h2>Tu flota, bajo control.</h2>
-            <p>Supervisa el consumo, los costos y el estado de tus operaciones desde un solo lugar.</p>
-            <div class="welcome-actions">
-              <button class="banner-action primary-action" data-go-page="carga"><span class="action-symbol">＋</span><span>Registrar carga</span></button>
-              <button class="banner-action secondary-action" data-go-page="informes"><span>Ver informes</span><span>↗</span></button>
-            </div>
-          </div>
-          <div class="banner-visual" aria-hidden="true">
-            <div class="visual-ring ring-outer"></div><div class="visual-ring ring-inner"></div>
-            <div class="visual-core"><span>⛽</span><small>FLOTA ACTIVA</small></div>
-          </div>
-        </article>
-
+        <article class="welcome-banner"><div class="welcome-copy"><span class="banner-label">PANEL GENERAL</span><h2>Tu flota, bajo control.</h2><p>Supervisa el consumo, los costos y el estado de tus operaciones desde un solo lugar.</p><div class="welcome-actions"><button class="banner-action primary-action" data-go-page="carga"><span class="action-symbol">＋</span><span>Registrar carga</span></button><button class="banner-action secondary-action" data-go-page="informes"><span>Ver informes</span><span>↗</span></button></div></div><div class="banner-visual" aria-hidden="true"><div class="visual-ring ring-outer"></div><div class="visual-ring ring-inner"></div><div class="visual-core"><span>⛽</span><small>FLOTA ACTIVA</small></div></div></article>
         <div class="section-title dashboard-section"><div><span class="eyebrow">INDICADORES CLAVE</span><h2>Resumen general</h2></div><span class="period-chip"><i></i>Datos sincronizados</span></div>
         <div class="kpis" id="kpis"></div>
-
         <div class="section-title chart-section-title"><div><span class="eyebrow">ANÁLISIS</span><h2>Rendimiento de la flota</h2></div></div>
         <div class="cards"><article class="card chart-card"><div class="card-heading"><div><span class="chart-icon blue-icon">↗</span><h3>Gasto mensual</h3></div><button class="card-menu" aria-label="Más opciones">···</button></div><p class="card-subtitle">Evolución del gasto en combustible</p><canvas id="chart-consumo"></canvas></article><article class="card chart-card"><div class="card-heading"><div><span class="chart-icon green-icon">▣</span><h3>Gasto por vehículo</h3></div><button class="card-menu" aria-label="Más opciones">···</button></div><p class="card-subtitle">Distribución de costos de la flota</p><canvas id="chart-costo"></canvas></article></div>
       </section>
@@ -105,7 +90,7 @@
       <section id="usuarios" class="page admin-only-page"><div class="section-title page-section-title"><div><span class="eyebrow">CONTROL DE ACCESO</span><h2>Usuarios y roles</h2></div></div><article class="panel"><h3>Roles de la plataforma</h3><p class="muted">Los accesos se administran de forma centralizada.</p><div id="role-cards" class="role-cards"></div><div class="user-preview"><strong>Usuarios autorizados iniciales</strong><p>Amaudis Rafael · amaudisrafael@gmail.com · Administrador</p><p>Amaudis · amaudisr@gmail.com · Conductor</p></div></article></section>
     </main>
 
-    <nav class="bottom-nav" aria-label="Navegación móvil"><button class="nav-button active" data-page="inicio"><span>⌂</span><small>Inicio</small></button><button class="nav-button" data-page="carga"><span>＋</span><small>Cargar</small></button><button class="nav-button" data-page="vehiculos"><span>▣</span><small>Vehículos</small></button><button class="nav-button" data-page="informes"><span>▥</span><small>Informes</small></button><button class="nav-button admin-only" data-page="configuracion"><span>⚙</span><small>Ajustes</small></button></nav>
+    <nav id="mobile-navigation" class="bottom-nav" aria-label="Navegación móvil"><button class="nav-button active" data-page="inicio"><span>⌂</span><small>Inicio</small></button><button class="nav-button" data-page="carga"><span>＋</span><small>Cargar</small></button><button class="nav-button" data-page="vehiculos"><span>▣</span><small>Vehículos</small></button><button class="nav-button" data-page="informes"><span>▥</span><small>Informes</small></button><button class="nav-button admin-only" data-page="configuracion"><span>⚙</span><small>Ajustes</small></button></nav>
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script><script src="roles.js"></script>
