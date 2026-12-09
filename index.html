@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#16324f">
+  <meta name="theme-color" content="#101f35">
   <title>Flota Combustible</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -11,143 +11,96 @@
 </head>
 <body>
   <section id="login-screen" class="login-screen" aria-label="Inicio de sesión">
-    <article class="login-card">
-      <div class="login-brand">
-        <span>⛽</span>
-        <div><strong>Flota Combustible</strong><small>Gestión segura de operaciones</small></div>
+    <div class="login-art" aria-hidden="true">
+      <div class="art-orb orb-one"></div><div class="art-orb orb-two"></div>
+      <div class="art-copy">
+        <div class="brand-mark large-mark">⛽</div>
+        <p class="login-kicker">CONTROL INTELIGENTE DE FLOTA</p>
+        <h1>Tu operación,<br><em>bajo control.</em></h1>
+        <p class="art-description">Combustible, vehículos y rendimiento en un solo lugar. Información clara para avanzar con confianza.</p>
+        <div class="art-stat-row"><div><strong>01</strong><span>Una plataforma</span></div><div><strong>24/7</strong><span>Control operativo</span></div></div>
       </div>
-      <h1>Inicia sesión</h1>
-      <p class="muted">Solo podrán entrar las cuentas autorizadas por el administrador.</p>
-      <div id="google-login-button"></div>
-      <p id="login-status" class="login-status" role="status">Preparando autenticación…</p>
-    </article>
+      <div class="art-footer"><span class="live-dot"></span> Plataforma de gestión de combustible</div>
+    </div>
+    <div class="login-panel">
+      <article class="login-card">
+        <div class="mobile-login-brand"><span class="brand-mark">⛽</span><strong>Flota<span class="brand-light">Combustible</span></strong></div>
+        <div class="login-heading"><span class="eyebrow">BIENVENIDO DE NUEVO</span><h2>Inicia sesión</h2><p>Accede con tu cuenta Google autorizada para continuar.</p></div>
+        <div class="login-action"><div id="google-login-button"></div></div>
+        <p id="login-status" class="login-status" role="status">Preparando autenticación…</p>
+        <div class="login-security"><span class="security-icon">✓</span><span>Acceso protegido · Solo usuarios autorizados</span></div>
+        <div class="login-divider"><span></span><i>ACCESO SEGURO</i><span></span></div>
+        <p class="login-help">¿Necesitas acceso? Contacta al administrador de la plataforma.</p>
+      </article>
+      <footer class="login-footer"><span>Flota Combustible RD</span><span>Versión 1.1.1</span></footer>
+    </div>
   </section>
 
   <div id="app-shell" class="app-shell hidden">
     <aside class="sidebar">
-      <div class="brand">⛽ <span>Flota</span></div>
+      <a class="brand" href="#inicio" aria-label="Flota, inicio"><span class="brand-mark">⛽</span><span class="brand-name">Flota<small>COMBUSTIBLE RD</small></span></a>
+      <div class="nav-caption">MENÚ PRINCIPAL</div>
       <nav aria-label="Navegación principal">
-        <button class="nav-button active" data-page="inicio">Inicio</button>
-        <button class="nav-button" data-page="vehiculos">Vehículos</button>
-        <button class="nav-button" data-page="carga">Nueva carga</button>
-        <button class="nav-button" data-page="historial">Historial</button>
-        <button class="nav-button" data-page="informes">Informes</button>
-        <button class="nav-button admin-only" data-page="configuracion">Configuración</button>
-        <button class="nav-button admin-only" data-page="usuarios">Usuarios y roles</button>
+        <button class="nav-button active" data-page="inicio"><span class="nav-icon">⌂</span><span>Inicio</span><span class="nav-current"></span></button>
+        <button class="nav-button" data-page="vehiculos"><span class="nav-icon">▣</span><span>Vehículos</span></button>
+        <button class="nav-button" data-page="carga"><span class="nav-icon">＋</span><span>Nueva carga</span></button>
+        <button class="nav-button" data-page="historial"><span class="nav-icon">◷</span><span>Historial</span></button>
+        <button class="nav-button" data-page="informes"><span class="nav-icon">▥</span><span>Informes</span></button>
       </nav>
-      <footer class="sidebar-footer">
-        <div id="logged-user" class="logged-user">
-          <span class="avatar">?</span>
-          <div><strong>Sesión no iniciada</strong><small>Cuenta no verificada</small></div>
-        </div>
-        <div class="version">Versión <strong>1.1.1</strong></div>
-      </footer>
+      <div class="nav-caption admin-caption admin-only">ADMINISTRACIÓN</div>
+      <nav aria-label="Administración">
+        <button class="nav-button admin-only" data-page="configuracion"><span class="nav-icon">⚙</span><span>Configuración</span></button>
+        <button class="nav-button admin-only" data-page="usuarios"><span class="nav-icon">♙</span><span>Usuarios y roles</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span class="tip-spark">✦</span><strong>Todo en orden</strong><small>La información de tu flota, siempre a mano.</small></div>
+        <div id="logged-user" class="logged-user"><span class="avatar">?</span><div><strong>Sesión no iniciada</strong><small>Cuenta no verificada</small></div></div>
+        <div class="sidebar-meta"><span class="sidebar-version">Versión <strong>1.1.1</strong></span><span class="sidebar-online"><i></i> En línea</span></div>
+      </div>
     </aside>
 
-    <main>
-      <header>
-        <div><p class="eyebrow">Plataforma de combustible</p><h1 id="page-title">Inicio</h1></div>
-        <div class="header-actions">
-          <div class="status" id="connection-status">● Comprobando conexión</div>
-          <button id="logout-button" class="secondary">Cerrar sesión</button>
-        </div>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">⛽</span><strong>Flota</strong></div>
+        <div class="page-heading"><p class="eyebrow">PLATAFORMA DE COMBUSTIBLE</p><h1 id="page-title">Inicio</h1></div>
+        <div class="header-actions"><div class="status" id="connection-status"><span class="status-dot"></span> Comprobando conexión</div><button id="logout-button" class="logout-button"><span>↪</span><span>Cerrar sesión</span></button><button id="mobile-logout" class="logout-icon" aria-label="Cerrar sesión">↪</button></div>
       </header>
 
       <section id="inicio" class="page active">
+        <div class="welcome-banner"><div><span class="banner-label">RESUMEN DE OPERACIONES</span><h2>Tu flota, en perspectiva.</h2><p>Consulta de un vistazo el estado del combustible y el gasto de tu operación.</p><button class="banner-action" data-go-page="informes">Ver informes <span>↗</span></button></div><div class="banner-graphic" aria-hidden="true"><div class="banner-ring ring-a"></div><div class="banner-ring ring-b"></div><span>⛽</span><i>✦</i></div></div>
+        <div class="section-title"><div><span class="eyebrow">INDICADORES CLAVE</span><h2>Resumen general</h2></div><span class="period-chip"><i></i> Datos sincronizados</span></div>
         <div class="kpis" id="kpis"></div>
-        <div class="cards">
-          <article class="card"><h2>Gasto mensual</h2><canvas id="chart-consumo"></canvas></article>
-          <article class="card"><h2>Gasto por vehículo</h2><canvas id="chart-costo"></canvas></article>
-        </div>
+        <div class="section-title chart-section-title"><div><span class="eyebrow">ANÁLISIS</span><h2>Rendimiento de la flota</h2></div></div>
+        <div class="cards"><article class="card chart-card"><div class="card-heading"><div><span class="chart-icon blue-icon">↗</span><h3>Gasto mensual</h3></div><button class="card-menu" aria-label="Más opciones">···</button></div><p class="card-subtitle">Evolución del gasto en combustible</p><canvas id="chart-consumo"></canvas></article><article class="card chart-card"><div class="card-heading"><div><span class="chart-icon green-icon">▣</span><h3>Gasto por vehículo</h3></div><button class="card-menu" aria-label="Más opciones">···</button></div><p class="card-subtitle">Distribución de costos de la flota</p><canvas id="chart-costo"></canvas></article></div>
       </section>
 
       <section id="vehiculos" class="page">
-        <div class="toolbar">
-          <input id="vehicle-search" type="search" placeholder="Buscar vehículo">
-          <button id="show-vehicle-form" class="primary admin-only-inline">Agregar vehículo</button>
-        </div>
-        <form id="vehicle-form" class="panel hidden">
-          <div class="grid">
-            <label>Nombre o placa<input name="nombre" required></label>
-            <label>Tipo<select name="tipo"><option>Camión</option><option>Auto</option><option>Motocicleta</option><option>Maquinaria</option></select></label>
-            <label>Conductor asignado<input name="conductor"></label>
-          </div>
-          <div class="actions">
-            <button type="button" id="cancel-vehicle" class="secondary">Cancelar</button>
-            <button class="primary">Guardar</button>
-          </div>
-        </form>
+        <div class="section-title page-section-title"><div><span class="eyebrow">GESTIÓN DE FLOTA</span><h2>Vehículos</h2></div><button id="show-vehicle-form" class="primary admin-only-inline"><span>＋</span> Agregar vehículo</button></div>
+        <div class="toolbar"><label class="search-box"><span>⌕</span><input id="vehicle-search" type="search" placeholder="Buscar por placa, tipo o conductor"></label></div>
+        <form id="vehicle-form" class="panel hidden"><div class="grid"><label>Nombre o placa<input name="nombre" required></label><label>Tipo<select name="tipo"><option>Camión</option><option>Auto</option><option>Motocicleta</option><option>Maquinaria</option></select></label><label>Conductor asignado<input name="conductor"></label></div><div class="actions"><button type="button" id="cancel-vehicle" class="secondary">Cancelar</button><button class="primary">Guardar vehículo</button></div></form>
         <div id="vehicle-list" class="table-wrap"></div>
       </section>
 
       <section id="carga" class="page">
-        <form id="fuel-form" class="panel">
-          <h2>Registrar carga</h2>
-          <div class="grid">
-            <label>Vehículo<select name="vehiculo" id="fuel-vehicle" required></select></label>
-            <label>Estación<input name="estacion" required></label>
-            <label>Tipo de combustible<select name="combustible" id="fuel-type" required></select></label>
-            <label>Fecha y hora<input name="fecha" type="datetime-local" required></label>
-            <label>Galones<input name="galones" type="number" min="0.01" step="0.01" required></label>
-            <label>Precio por galón (DOP)<input name="precio" id="fuel-price" type="number" readonly required></label>
-            <label>Kilometraje actual<input name="kilometraje" type="number" min="0" step="1" required></label>
-            <label>¿Tanque lleno?<select name="tanque_lleno"><option value="si">Sí</option><option value="no">No</option></select></label>
-          </div>
-          <div class="grid">
-            <label class="photo">Foto del odómetro<input name="foto_odometro" type="file" accept="image/*" capture="environment" required></label>
-            <label class="photo">Foto del dispensador<input name="foto_dispensador" type="file" accept="image/*" capture="environment" required></label>
-          </div>
-          <div class="total"><span>Total:</span><strong id="fuel-total">RD$ 0.00</strong></div>
-          <button class="primary wide">Registrar carga</button>
+        <div class="section-title page-section-title"><div><span class="eyebrow">REGISTRO OPERATIVO</span><h2>Nueva carga</h2></div><span class="secure-chip">✓ Registro seguro</span></div>
+        <form id="fuel-form" class="panel fuel-panel"><div class="form-intro"><span class="form-icon">＋</span><div><h3>Registrar combustible</h3><p>Completa los datos de la carga y adjunta las evidencias.</p></div></div><div class="form-divider"></div>
+          <div class="form-group-title">DETALLES DE LA CARGA</div><div class="grid"><label>Vehículo<select name="vehiculo" id="fuel-vehicle" required></select></label><label>Estación<input name="estacion" required placeholder="Nombre de la estación"></label><label>Tipo de combustible<select name="combustible" id="fuel-type" required></select></label><label>Fecha y hora<input name="fecha" type="datetime-local" required></label><label>Galones<input name="galones" type="number" min="0.01" step="0.01" required placeholder="0.00"></label><label>Precio por galón (DOP)<input name="precio" id="fuel-price" type="number" readonly required></label><label>Kilometraje actual<input name="kilometraje" type="number" min="0" step="1" required placeholder="0"></label><label>¿Tanque lleno?<select name="tanque_lleno"><option value="si">Sí</option><option value="no">No</option></select></label></div>
+          <div class="form-group-title evidence-title">EVIDENCIAS FOTOGRÁFICAS</div><div class="grid"><label class="photo">Foto del odómetro<input name="foto_odometro" type="file" accept="image/*" capture="environment" required></label><label class="photo">Foto del dispensador<input name="foto_dispensador" type="file" accept="image/*" capture="environment" required></label></div>
+          <div class="form-footer"><div class="total"><span>Total estimado</span><strong id="fuel-total">RD$ 0.00</strong></div><button class="primary submit-button">Registrar carga <span>→</span></button></div>
         </form>
       </section>
 
-      <section id="historial" class="page"><div id="fuel-list" class="table-wrap"></div></section>
+      <section id="historial" class="page"><div class="section-title page-section-title"><div><span class="eyebrow">ACTIVIDAD DE LA FLOTA</span><h2>Historial de cargas</h2></div></div><div id="fuel-list" class="table-wrap"></div></section>
 
-      <section id="informes" class="page">
-        <div class="filters">
-          <label>Desde<input id="report-from" type="date"></label>
-          <label>Hasta<input id="report-to" type="date"></label>
-        </div>
-        <div id="report-summary" class="kpis"></div>
-      </section>
+      <section id="informes" class="page"><div class="section-title page-section-title"><div><span class="eyebrow">DATOS PARA DECIDIR</span><h2>Informes</h2></div></div><div class="filters"><label>Desde<input id="report-from" type="date"></label><label>Hasta<input id="report-to" type="date"></label></div><div id="report-summary" class="kpis"></div></section>
 
-      <section id="configuracion" class="page admin-only-page">
-        <article class="panel">
-          <h2>Parámetros generales</h2>
-          <div class="grid config-grid">
-            <label>Moneda<input value="Peso dominicano (DOP)" readonly></label>
-            <label>Unidad de combustible<input value="Galón" readonly></label>
-            <label>Unidad de distancia<input value="Kilómetro" readonly></label>
-            <label>Precio por galón (DOP)<input id="setting-fuel-price" type="number" min="0.01" step="0.01"></label>
-          </div>
-          <label class="pin-field">Confirmación administrativa<input id="admin-pin" type="password" minlength="8"></label>
-          <button id="save-settings" class="primary">Guardar configuración</button>
-          <p id="settings-status" class="muted"></p>
-        </article>
-      </section>
+      <section id="configuracion" class="page admin-only-page"><div class="section-title page-section-title"><div><span class="eyebrow">PREFERENCIAS</span><h2>Configuración</h2></div></div><article class="panel"><div class="form-intro"><span class="form-icon">⚙</span><div><h3>Parámetros generales</h3><p>Define los valores que utiliza la operación.</p></div></div><div class="grid config-grid"><label>Moneda<input value="Peso dominicano (DOP)" readonly></label><label>Unidad de combustible<input value="Galón" readonly></label><label>Unidad de distancia<input value="Kilómetro" readonly></label><label>Precio por galón (DOP)<input id="setting-fuel-price" type="number" min="0.01" step="0.01"></label></div><label class="pin-field">Confirmación administrativa<input id="admin-pin" type="password" minlength="8"></label><button id="save-settings" class="primary">Guardar cambios <span>→</span></button><p id="settings-status" class="muted"></p></article></section>
 
-      <section id="usuarios" class="page admin-only-page">
-        <article class="panel">
-          <h2>Usuarios y roles</h2>
-          <p class="muted">Los usuarios se autorizan desde la hoja Usuarios. Los perfiles iniciales están establecidos.</p>
-          <div id="role-cards" class="role-cards"></div>
-          <div class="user-preview">
-            <strong>Usuarios autorizados iniciales</strong>
-            <p>Amaudis Rafael · amaudisrafael@gmail.com · Administrador</p>
-            <p>Amaudis · amaudisr@gmail.com · Conductor</p>
-          </div>
-        </article>
-      </section>
+      <section id="usuarios" class="page admin-only-page"><div class="section-title page-section-title"><div><span class="eyebrow">CONTROL DE ACCESO</span><h2>Usuarios y roles</h2></div></div><article class="panel"><h3>Roles de la plataforma</h3><p class="muted">Los accesos se administran de forma centralizada.</p><div id="role-cards" class="role-cards"></div><div class="user-preview"><strong>Usuarios autorizados iniciales</strong><p>Amaudis Rafael · amaudisrafael@gmail.com · Administrador</p><p>Amaudis · amaudisr@gmail.com · Conductor</p></div></article></section>
+      <footer class="content-footer"><span>Flota Combustible RD</span><span>Operación clara. Decisiones inteligentes.</span></footer>
     </main>
 
-    <nav class="bottom-nav" aria-label="Navegación móvil">
-      <button class="nav-button active" data-page="inicio">Inicio</button>
-      <button class="nav-button" data-page="carga">Cargar</button>
-      <button class="nav-button" data-page="vehiculos">Vehículos</button>
-      <button class="nav-button" data-page="informes">Informes</button>
-      <button class="nav-button admin-only" data-page="configuracion">Ajustes</button>
-    </nav>
+    <nav class="bottom-nav" aria-label="Navegación móvil"><button class="nav-button active" data-page="inicio"><span>⌂</span><small>Inicio</small></button><button class="nav-button" data-page="carga"><span>＋</span><small>Cargar</small></button><button class="nav-button" data-page="vehiculos"><span>▣</span><small>Vehículos</small></button><button class="nav-button" data-page="informes"><span>▥</span><small>Informes</small></button><button class="nav-button admin-only" data-page="configuracion"><span>⚙</span><small>Ajustes</small></button></nav>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
