@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#16324f">
-  <meta name="description" content="Gestión de combustible de flota">
   <title>Flota Combustible</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
@@ -31,16 +30,16 @@
     <section id="inicio" class="page active">
       <div class="kpis" id="kpis"></div>
       <div class="cards">
-        <article class="card"><h2>Gasto mensual</h2><canvas id="chart-consumo" aria-label="Gráfico de gasto mensual"></canvas></article>
-        <article class="card"><h2>Gasto por vehículo</h2><canvas id="chart-costo" aria-label="Gráfico de gasto por vehículo"></canvas></article>
+        <article class="card"><h2>Gasto mensual</h2><canvas id="chart-consumo"></canvas></article>
+        <article class="card"><h2>Gasto por vehículo</h2><canvas id="chart-costo"></canvas></article>
       </div>
     </section>
 
     <section id="vehiculos" class="page">
-      <div class="toolbar"><input id="vehicle-search" type="search" placeholder="Buscar vehículo" aria-label="Buscar vehículo"><button id="show-vehicle-form" class="primary">Agregar vehículo</button></div>
+      <div class="toolbar"><input id="vehicle-search" type="search" placeholder="Buscar vehículo"><button id="show-vehicle-form" class="primary">Agregar vehículo</button></div>
       <form id="vehicle-form" class="panel hidden">
         <div class="grid">
-          <label>Nombre o placa<input name="nombre" required maxlength="60"></label>
+          <label>Nombre o placa<input name="nombre" required></label>
           <label>Tipo<select name="tipo"><option>Camión</option><option>Auto</option><option>Motocicleta</option><option>Maquinaria</option></select></label>
           <label>Conductor asignado<input name="conductor" placeholder="Nombre del conductor"></label>
         </div>
@@ -52,21 +51,21 @@
     <section id="carga" class="page">
       <form id="fuel-form" class="panel">
         <h2>Registrar carga</h2>
-        <p class="muted">El precio por galón lo establece el administrador en Configuración.</p>
         <div class="grid">
           <label>Vehículo<select name="vehiculo" id="fuel-vehicle" required></select></label>
-          <label>Estación<input name="estacion" required maxlength="100"></label>
+          <label>Estación<input name="estacion" required></label>
+          <label>Tipo de combustible<select name="combustible" id="fuel-type" required></select></label>
           <label>Fecha y hora<input name="fecha" type="datetime-local" required></label>
           <label>Galones<input name="galones" type="number" min="0.01" step="0.01" required></label>
-          <label>Precio por galón (DOP)<input name="precio" id="fuel-price" type="number" readonly required aria-describedby="price-help"><small id="price-help">Solo lectura; lo configura un administrador.</small></label>
+          <label>Precio por galón (DOP)<input name="precio" id="fuel-price" type="number" readonly required><small>Solo lo puede cambiar un administrador.</small></label>
           <label>Kilometraje actual<input name="kilometraje" type="number" min="0" step="1" required></label>
           <label>¿Tanque lleno?<select name="tanque_lleno"><option value="si">Sí</option><option value="no">No</option></select></label>
         </div>
         <div class="grid">
-          <label class="photo">Foto del odómetro (obligatoria)<input name="foto_odometro" type="file" accept="image/*" capture="environment" required></label>
-          <label class="photo">Foto del dispensador (obligatoria)<input name="foto_dispensador" type="file" accept="image/*" capture="environment" required></label>
+          <label class="photo">Foto del odómetro<input name="foto_odometro" type="file" accept="image/*" capture="environment" required></label>
+          <label class="photo">Foto del dispensador<input name="foto_dispensador" type="file" accept="image/*" capture="environment" required></label>
         </div>
-        <div class="total"><span>Total estimado:</span><strong id="fuel-total">RD$ 0.00</strong></div>
+        <div class="total"><span>Total:</span><strong id="fuel-total">RD$ 0.00</strong></div>
         <button class="primary wide">Registrar carga</button>
       </form>
     </section>
@@ -74,36 +73,45 @@
     <section id="historial" class="page"><div id="fuel-list" class="table-wrap"></div></section>
 
     <section id="informes" class="page">
-      <div class="filters"><label>Desde<input id="report-from" type="date"></label><label>Hasta<input id="report-to" type="date"></label><label>Vehículo<select id="report-vehicle"><option value="">Todos</option></select></label></div>
+      <div class="filters"><label>Desde<input id="report-from" type="date"></label><label>Hasta<input id="report-to" type="date"></label></div>
       <div id="report-summary" class="kpis"></div>
-      <div class="cards"><article class="card"><h2>Rendimiento por vehículo</h2><div id="efficiency-report"></div></article><article class="card"><h2>Gastos por estación</h2><div id="station-report"></div></article></div>
     </section>
 
     <section id="configuracion" class="page">
-      <article class="panel">
-        <h2>Parámetros generales</h2>
-        <p class="muted">El precio configurado se aplica a los nuevos registros. Los registros históricos conservan su precio original.</p>
-        <div class="grid config-grid">
-          <label>Moneda<input value="Peso dominicano (DOP)" readonly></label>
-          <label>Unidad de combustible<input value="Galón" readonly></label>
-          <label>Unidad de distancia<input value="Kilómetro" readonly></label>
-          <label>Precio por galón (DOP)<input id="setting-fuel-price" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
-        </div>
-        <label class="pin-field">PIN de administrador para guardar<input id="admin-pin" type="password" autocomplete="current-password" minlength="8" placeholder="Solicítalo al administrador principal" required></label>
-        <button id="save-settings" class="primary">Guardar configuración</button>
-        <p class="small muted">El PIN es una protección provisional para este prototipo, no sustituye un inicio de sesión seguro por cuenta. No lo compartas ni lo guardes en este dispositivo.</p>
-      </article>
-      <article class="panel">
-        <h2>Otros parámetros previstos</h2>
-        <p>En esta sección podremos administrar estaciones frecuentes, reglas de alertas, tamaño máximo de fotos, asignaciones y políticas de registro. Por ahora, las unidades y la moneda permanecen fijas para mantener consistentes los informes.</p>
-        <p id="settings-status" class="muted" role="status">Cargando configuración…</p>
-      </article>
+      <div class="config-layout">
+        <article class="panel">
+          <h2>Parámetros del combustible</h2>
+          <div class="grid">
+            <label>Moneda<input value="Peso dominicano (DOP)" readonly></label>
+            <label>Unidad de combustible<input value="Galón" readonly></label>
+            <label>Unidad de distancia<input value="Kilómetro" readonly></label>
+            <label>Precio por galón (DOP)<input id="setting-fuel-price" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+          </div>
+          <label class="pin-field">PIN de administrador<input id="admin-pin" type="password" minlength="8" autocomplete="current-password" required></label>
+          <button id="save-settings" class="primary">Guardar configuración</button>
+          <p id="settings-status" class="muted" role="status">Cargando configuración…</p>
+        </article>
+
+        <article class="panel">
+          <h2>Tipos de combustible</h2>
+          <p class="muted">Separa las cargas por tipo de combustible. Ejemplo: Gasolina, Gasolina Premium y Diésel.</p>
+          <div class="grid">
+            <label>Tipos separados por comas<textarea id="fuel-types-input" rows="4" placeholder="Gasolina, Gasolina Premium, Diésel"></textarea></label>
+          </div>
+          <button id="save-fuel-types" class="primary">Guardar tipos de combustible</button>
+        </article>
+      </div>
     </section>
   </main>
 
   <nav class="bottom-nav" aria-label="Navegación móvil">
-    <button class="nav-button active" data-page="inicio">Inicio</button><button class="nav-button" data-page="carga">Cargar</button><button class="nav-button" data-page="vehiculos">Vehículos</button><button class="nav-button" data-page="informes">Informes</button><button class="nav-button" data-page="configuracion">Ajustes</button>
+    <button class="nav-button active" data-page="inicio">Inicio</button>
+    <button class="nav-button" data-page="carga">Cargar</button>
+    <button class="nav-button" data-page="vehiculos">Vehículos</button>
+    <button class="nav-button" data-page="informes">Informes</button>
+    <button class="nav-button" data-page="configuracion">Ajustes</button>
   </nav>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
