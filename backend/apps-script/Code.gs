@@ -21,6 +21,7 @@ function doPost(e) {
     if (datos.action === 'actualizarVehiculo') return json({ok:true, id:actualizarVehiculo(datos)});
     throw new Error('Acción no reconocida');
   } catch (error) {
+    console.error(error && error.stack ? error.stack : error);
     return json({ok:false, error:error.message});
   }
 }
@@ -36,7 +37,7 @@ function inicializarHojas() {
     Configuracion:['clave','valor']
   };
   SHEETS.forEach(nombre => {
-    let hoja = libro.getSheetByName(nombre) || libro.insertSheet(nombre);
+    const hoja = libro.getSheetByName(nombre) || libro.insertSheet(nombre);
     const fila = encabezados[nombre];
     if (hoja.getRange(1,1,1,fila.length).getValues()[0].every(v => !v)) {
       hoja.getRange(1,1,1,fila.length).setValues([fila]);
@@ -46,11 +47,18 @@ function inicializarHojas() {
 }
 
 function agregarVehiculo(datos) {
+  if (!datos.nombre) throw new Error('Falta el nombre o placa del vehículo');
   const hoja = obtenerHoja('Vehiculos');
   const id = datos.id || Utilities.getUuid();
-  const filaExistente = buscarFilaPorId(hoja,id);
-  if (filaExistente === -1) {
-    hoja.appendRow([id,datos.nombre,datos.tipo,'',datos.conductor||'',datos.activo!==false,new Date()]);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (buscarFilaPorId(hoja,id) === -1) {
+      hoja.appendRow([id,datos.nombre,datos.tipo || 'Camión','',datos.conductor || '',datos.activo !== false,new Date()]);
+      SpreadsheetApp.flush();
+    }
+  } finally {
+    lock.releaseLock();
   }
   return id;
 }
@@ -58,36 +66,46 @@ function agregarVehiculo(datos) {
 function actualizarVehiculo(datos) {
   const hoja = obtenerHoja('Vehiculos');
   const fila = buscarFilaPorId(hoja,datos.id);
-  if (fila !== -1) hoja.getRange(fila,6).setValue(datos.activo);
+  if (fila === -1) throw new Error('No se encontró el vehículo para actualizar');
+  hoja.getRange(fila,6).setValue(datos.activo);
+  SpreadsheetApp.flush();
   return datos.id;
 }
 
 function agregarCarga(datos) {
-  const hoja = obtenerHoja('Cargas');
-  const id = datos.id || Utilities.getUuid();
-  if (buscarFilaPorId(hoja,id) !== -1) return id;
+  if (!datos.vehiculoId || !datos.estacion || !datos.fecha) throw new Error('Faltan datos obligatorios de la carga');
+  if (!datos.fotoOdometro || !datos.fotoDispensador) throw new Error('Las dos fotos son obligatorias');
   const galones = Number(datos.galones);
   const precio = Number(datos.precio);
-  const total = Number(datos.total) || galones*precio;
-  const fotoOdometro = guardarFoto(datos.fotoOdometro,'odometro-'+id);
-  const fotoDispensador = guardarFoto(datos.fotoDispensador,'dispensador-'+id);
-  hoja.appendRow([id,datos.vehiculoId,datos.vehiculo,datos.estacion,datos.fecha,galones,precio,total,Number(datos.kilometraje),datos.tanqueLlena,fotoOdometro,fotoDispensador,'',true,new Date()]);
+  const kilometraje = Number(datos.kilometraje);
+  if (!(galones > 0) || !(precio > 0) || !(kilometraje >= 0)) throw new Error('Galones, precio o kilometraje inválidos');
+
+  const hoja = obtenerHoja('Cargas');
+  const id = datos.id || Utilities.getUuid();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (buscarFilaPorId(hoja,id) !== -1) return id;
+    const fotoOdometro = guardarFoto(datos.fotoOdometro,'odometro-'+id);
+    const fotoDispensador = guardarFoto(datos.fotoDispensador,'dispensador-'+id);
+    hoja.appendRow([id,datos.vehiculoId,datos.vehiculo || '',datos.estacion,datos.fecha,galones,precio,galones*precio,kilometraje,datos.tanqueLlena || '',fotoOdometro,fotoDispensador,datos.usuarioId || '',true,new Date()]);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
   return id;
 }
 
 function guardarFoto(dataUrl,nombre) {
-  if (!dataUrl || dataUrl.indexOf('base64,') === -1) return '';
-  try {
-    const partes = dataUrl.split('base64,');
-    const contenido = Utilities.base64Decode(partes[1]);
-    const tipo = partes[0].replace('data:','').replace(';','') || 'image/jpeg';
-    const carpeta = obtenerCarpetaFotos();
-    const archivo = carpeta.createFile(Utilities.newBlob(contenido,tipo,nombre+'.jpg'));
-    archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-    return archivo.getUrl();
-  } catch (error) {
-    return '';
-  }
+  const coincidencia = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/.exec(dataUrl || '');
+  if (!coincidencia) throw new Error('Formato de foto inválido: '+nombre);
+  const contenido = Utilities.base64Decode(coincidencia[2]);
+  const tipo = coincidencia[1];
+  const carpeta = obtenerCarpetaFotos();
+  const extension = tipo.split('/')[1].replace('jpeg','jpg');
+  const archivo = carpeta.createFile(Utilities.newBlob(contenido,tipo,nombre+'.'+extension));
+  // Las fotos quedan privadas en Drive. No se habilita el acceso público por enlace.
+  return archivo.getUrl();
 }
 
 function obtenerCarpetaFotos() {
@@ -97,7 +115,10 @@ function obtenerCarpetaFotos() {
 }
 
 function buscarFilaPorId(hoja,id) {
-  const ids=hoja.getRange(2,1,Math.max(hoja.getLastRow()-1,0),1).getValues();
+  // Una hoja recién inicializada solo tiene encabezados; no se debe pedir un rango de 0 filas.
+  const ultimaFila=hoja.getLastRow();
+  if (ultimaFila < 2) return -1;
+  const ids=hoja.getRange(2,1,ultimaFila-1,1).getValues();
   const indice=ids.findIndex(fila=>String(fila[0])===String(id));
   return indice === -1 ? -1 : indice+2;
 }
