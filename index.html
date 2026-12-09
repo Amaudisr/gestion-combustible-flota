@@ -101,6 +101,16 @@
           <button id="save-fuel-types" class="primary">Guardar tipos de combustible</button>
         </article>
       </div>
+
+      <section class="panel role-catalog" aria-labelledby="roles-heading">
+        <h2 id="roles-heading">Roles de usuario</h2>
+        <p class="muted">Definimos los perfiles ahora. Más adelante, cuando tengas los correos, podremos asignar cada cuenta a uno de estos roles.</p>
+        <div id="role-cards" class="role-cards" aria-live="polite"></div>
+        <div class="notice" role="note"><strong>Importante:</strong> por ahora estos roles son una definición visible, no controlan el acceso. La plataforma todavía no verifica la identidad de Google ni aplica permisos. Eso se implementará junto con la asignación de correos.</div>
+        <h3>Asignación de cuentas</h3>
+        <p class="muted">Pendiente para una siguiente etapa: agregar correo de Google, elegir un rol y activar o desactivar el acceso.</p>
+        <button class="secondary" type="button" disabled aria-disabled="true">Agregar correo y asignar rol — disponible más adelante</button>
+      </section>
     </section>
   </main>
 
@@ -114,5 +124,6 @@
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="app.js"></script>
+  <script src="roles.js"></script>
 </body>
 </html>
