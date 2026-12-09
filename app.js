@@ -33,6 +33,15 @@ function money(value) {
   }).format(Number(value) || 0);
 }
 
+function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value || '—');
+  return new Intl.DateTimeFormat('es-DO', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(date);
+}
+
 function toast(message) {
   const element = $('#toast');
   if (!element) return;
@@ -67,8 +76,18 @@ async function apiPost(payload) {
 }
 
 function showPage(page) {
+  const target = document.getElementById(page);
+  if (!target || !target.classList.contains('page') || target.classList.contains('admin-only-page') && session?.rol !== 'Administrador') {
+    page = 'inicio';
+  }
+
   $$('.page').forEach(element => element.classList.toggle('active', element.id === page));
-  $$('.nav-button').forEach(element => element.classList.toggle('active', element.dataset.page === page));
+  $$('.nav-button').forEach(element => {
+    const active = element.dataset.page === page;
+    element.classList.toggle('active', active);
+    if (active) element.setAttribute('aria-current', 'page');
+    else element.removeAttribute('aria-current');
+  });
 
   const titles = {
     inicio: 'Inicio',
@@ -79,11 +98,17 @@ function showPage(page) {
     configuracion: 'Configuración',
     usuarios: 'Usuarios y roles'
   };
-  $('#page-title').textContent = titles[page] || 'Inicio';
+  const title = $('#page-title');
+  if (title) title.textContent = titles[page] || 'Inicio';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 $$('.nav-button').forEach(button => {
   button.addEventListener('click', () => showPage(button.dataset.page));
+});
+
+$$('[data-go-page]').forEach(button => {
+  button.addEventListener('click', () => showPage(button.dataset.goPage));
 });
 
 function applyRoleVisibility() {
@@ -257,7 +282,7 @@ function renderVehicles() {
           <td>${esc(vehicle.tipo)}</td>
           <td>${esc(vehicle.conductor || 'Sin asignar')}</td>
           <td><span class="badge">${vehicle.activo === false ? 'Inactivo' : 'Activo'}</span></td>
-        </tr>`).join('') || '<tr><td colspan="4">No hay vehículos sincronizados.</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan="4">No hay vehículos para mostrar.</td></tr>'}
       </tbody>
     </table>`;
 
@@ -268,10 +293,10 @@ function renderFuelVehicles() {
   const select = $('#fuel-vehicle');
   if (!select) return;
   const current = select.value;
-  select.innerHTML = state.vehiculos
-    .filter(vehicle => vehicle.activo !== false)
-    .map(vehicle => `<option value="${esc(vehicle.id)}">${esc(vehicle.nombre)}</option>`)
-    .join('');
+  const vehicles = state.vehiculos.filter(vehicle => vehicle.activo !== false);
+  select.innerHTML = vehicles.length
+    ? vehicles.map(vehicle => `<option value="${esc(vehicle.id)}">${esc(vehicle.nombre)}</option>`).join('')
+    : '<option value="">No hay vehículos activos</option>';
   if (current) select.value = current;
 }
 
@@ -335,26 +360,26 @@ function renderLoads() {
       <thead><tr><th>Fecha</th><th>Vehículo</th><th>Estación</th><th>Galones</th><th>Total</th></tr></thead>
       <tbody>${rows.map(load => `
         <tr>
-          <td>${esc(load.fecha)}</td>
+          <td>${esc(formatDate(load.fecha))}</td>
           <td>${esc(load.vehiculo)}</td>
           <td>${esc(load.estacion)}</td>
-          <td>${Number(load.galones).toFixed(2)}</td>
+          <td>${(Number(load.galones) || 0).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
           <td>${money(load.total)}</td>
-        </tr>`).join('') || '<tr><td colspan="5">No hay cargas sincronizadas.</td></tr>'}
+        </tr>`).join('') || '<tr><td colspan="5">Todavía no hay cargas registradas.</td></tr>'}
       </tbody>
     </table>`;
 }
 
 function renderReports() {
   const loads = state.cargas;
-  const gallons = loads.reduce((sum, load) => sum + Number(load.galones), 0);
-  const spend = loads.reduce((sum, load) => sum + Number(load.total), 0);
+  const gallons = loads.reduce((sum, load) => sum + Number(load.galones || 0), 0);
+  const spend = loads.reduce((sum, load) => sum + Number(load.total || 0), 0);
 
   const items = [
     ['Gasto total', money(spend)],
-    ['Galones', gallons.toFixed(2)],
-    ['Vehículos', state.vehiculos.length],
-    ['Precio promedio', money(gallons ? spend / gallons : 0)]
+    ['Combustible utilizado', `${gallons.toLocaleString('es-DO', { maximumFractionDigits: 2 })} gal`],
+    ['Vehículos registrados', state.vehiculos.length],
+    ['Precio promedio por galón', money(gallons ? spend / gallons : 0)]
   ];
 
   const html = items.map(([label, value]) => `
@@ -378,7 +403,7 @@ function renderAll() {
   if ($('#settings-status')) {
     $('#settings-status').textContent = Number(state.config?.precio_galon_dop) > 0
       ? `Precio activo: ${money(state.config.precio_galon_dop)} por galón.`
-      : 'Precio pendiente.';
+      : 'Aún no se ha configurado el precio por galón.';
   }
   $$('.version').forEach(element => {
     element.innerHTML = `Versión <strong>${APP_VERSION}</strong>`;
@@ -407,15 +432,18 @@ async function syncFromSheet() {
     save();
     renderAll();
   } catch (error) {
-    toast('Datos locales disponibles; no se pudo sincronizar.');
+    toast('No se pudo sincronizar. Se muestran los datos guardados en este dispositivo.');
   }
 }
 
 function updateConnection() {
   const element = $('#connection-status');
   if (!element) return;
-  element.textContent = navigator.onLine ? '● En línea' : '● Sin conexión';
-  element.classList.toggle('offline', !navigator.onLine);
+  const online = navigator.onLine;
+  element.classList.toggle('offline', !online);
+  element.innerHTML = `<span class="status-dot" aria-hidden="true"></span>${online ? 'Conexión activa' : 'Sin conexión'}`;
+  const sidebarStatus = $('.sidebar-online');
+  if (sidebarStatus) sidebarStatus.innerHTML = `<i></i>${online ? 'En línea' : 'Sin conexión'}`;
 }
 
 window.addEventListener('online', () => {
