@@ -1,20 +1,35 @@
 # Gestión de combustible para flota
 
-PWA gratuita para registrar combustible en República Dominicana. Usa DOP, galones y kilómetros, y puede trabajar sin conexión.
+PWA en español para gestión de combustible de flota. Moneda DOP; combustible en galones; distancia en kilómetros. La interfaz se aloja en GitHub Pages y el backend de prototipo usa Apps Script, Google Sheets y Drive.
 
-## Estado inicial
+## Funciones actuales
 
-Esta versión incluye:
+- Gestión local y sincronización de vehículos y cargas con Sheets.
+- Fotos obligatorias de odómetro y dispensador, guardadas privadas en Drive.
+- Precio por galón administrado en Configuración y de solo lectura al registrar cargas.
+- Apps Script valida el PIN administrador y aplica el precio del servidor; no confía en el precio enviado por el navegador.
+- Resumen y reportes básicos con filtros, gráficos, gastos por estación y rendimiento cuando existen dos cargas de tanque lleno.
+- Indicador de conexión y cola local de solicitudes sin conexión.
 
-- Registro de vehículos activos e inactivos.
-- Registro obligatorio de fotos del odómetro y dispensador.
-- Guardado local y cola de sincronización sin conexión.
-- Roles preparados para Administrador, Conductor y Auditor.
-- Historial de cambios preparado para correcciones administrativas.
-- Indicadores básicos de galones, gastos y kilómetros por galón.
-- Diseño responsive para móvil y escritorio.
+## Publicar la PWA
 
-La integración real con Google Sheets y Google Apps Script se realizará después de configurar el proyecto en Google.
+GitHub Pages desde `main` y `/(root)`. Dirección: https://amaudisr.github.io/gestion-combustible-flota/
+
+## Apps Script
+
+1. Pega `backend/apps-script/Code.gs` en el editor Apps Script asociado a la hoja.
+2. Ejecuta `inicializarHojas` una vez.
+3. En **Configuración del proyecto → Propiedades de secuencia de comandos**, agrega `ADMIN_PIN` con un valor secreto largo.
+4. Implementa como aplicación web y configura acceso conforme a tu uso.
+5. En cada actualización, publica **Nueva versión** de la implementación.
+6. Sigue `ADMIN_SETUP.md` para el PIN.
+
+## Limitaciones importantes
+
+- GitHub Pages es público. Esta versión no implementa autenticación individual, roles seguros, ni control de acceso de conductores. El PIN de configuración es solo una protección inicial y compartida.
+- Las escrituras desde el navegador usan una solicitud opaca de Apps Script; la interfaz indica que se envió, pero debe verificarse en Sheets/Drive para confirmar el resultado. No interpretes “enviado” como confirmación de persistencia.
+- Las llamadas sin conexión se guardan en el navegador de ese dispositivo; no se sincronizan entre dispositivos hasta tener red.
+- Antes de usar datos reales se debe añadir Google Sign-In, controles por rol en el backend, y pruebas de permisos y recuperación.
 
 ## Ejecutar localmente
 
@@ -22,15 +37,4 @@ La integración real con Google Sheets y Google Apps Script se realizará despu�
 python3 -m http.server 8080
 ```
 
-Abrir `http://localhost:8080`.
-
-## Alojamiento gratuito
-
-GitHub Pages puede servir esta PWA desde la carpeta raíz. En el repositorio, configurar Pages para desplegar desde la rama `main` y la carpeta `/ (root)`.
-
-## Próximos pasos
-
-1. Crear el proyecto y el despliegue web en Apps Script o Google Sheets.
-2. Configurar Google Sign-In.
-3. Conectar `app.js` con la API de Apps Script.
-4. Activar almacenamiento de fotos en Google Drive.
+Abre `http://localhost:8080`.
