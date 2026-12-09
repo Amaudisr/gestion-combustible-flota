@@ -1,54 +1,6 @@
 (() => {
-  const roles = [
-    {
-      name: 'Administrador',
-      summary: 'Gestiona la plataforma y su configuración.',
-      permissions: [
-        'Gestionar vehículos y parámetros',
-        'Configurar precio y tipos de combustible',
-        'Consultar cargas e informes',
-        'Administrar usuarios y asignar roles (al habilitar cuentas)'
-      ]
-    },
-    {
-      name: 'Conductor',
-      summary: 'Registra las cargas de combustible de su operación.',
-      permissions: [
-        'Registrar cargas y adjuntar comprobantes',
-        'Consultar los vehículos que se le asignen',
-        'No puede cambiar la configuración',
-        'No puede administrar cuentas ni roles'
-      ]
-    },
-    {
-      name: 'Auditor',
-      summary: 'Consulta información para revisión y seguimiento.',
-      permissions: [
-        'Consultar cargas e informes',
-        'Revisar datos y comprobantes',
-        'No puede registrar ni modificar cargas',
-        'No puede cambiar configuración ni administrar cuentas'
-      ]
-    }
-  ];
-
-  const container = document.getElementById('role-cards');
-  if (!container) return;
-
-  const escapeHtml = value => {
-    const node = document.createElement('span');
-    node.textContent = value;
-    return node.innerHTML;
-  };
-
-  container.innerHTML = roles.map(role => `
-    <article class="role-card">
-      <div class="role-card-heading">
-        <h3>${escapeHtml(role.name)}</h3>
-        <span class="role-status">Definido</span>
-      </div>
-      <p>${escapeHtml(role.summary)}</p>
-      <ul>${role.permissions.map(permission => `<li>${escapeHtml(permission)}</li>`).join('')}</ul>
-    </article>
-  `).join('');
+  const roles=[{name:'Administrador',summary:'Control total de configuración y operaciones.',permissions:['Administrar vehículos','Cambiar configuración','Consultar informes','Administrar usuarios']},{name:'Conductor',summary:'Registra cargas y consulta la operación asignada.',permissions:['Registrar cargas','Adjuntar fotos','Consultar vehículos asignados','Sin permisos administrativos']},{name:'Auditor',summary:'Revisa cargas e informes sin modificar registros.',permissions:['Consultar cargas','Consultar informes','Revisar comprobantes','Solo lectura']}];
+  const container=$('#role-cards');
+  if(!container)return;
+  container.innerHTML=roles.map(role=>`<article class="role-card"><h3>${role.name}</h3><p class="muted">${role.summary}</p><ul>${role.permissions.map(p=>`<li>${p}</li>`).join('')}</ul></article>`).join('');
 })();
